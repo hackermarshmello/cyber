@@ -1,0 +1,125 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&family=Outfit:wght@300;400;500;600;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ctf-accent: #00f2ff;
+  --ctf-secondary: #00a2ff;
+  --ctf-bg: #05080a;
+  --panel-border: rgba(0, 242, 255, 0.15);
+  --panel-bg: rgba(0, 20, 30, 0.4);
+}
+
+body {
+  margin: 0;
+  background-color: var(--ctf-bg);
+  font-family: 'Outfit', sans-serif;
+  color: #e0f2f1;
+  font-size: 18px;
+  overflow: hidden;
+}
+
+/* --- eDEX-UI HUD Styles --- */
+
+.hud-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(20px);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.hud-panel::before {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px; width: 15px; height: 15px;
+  border-top: 2px solid var(--ctf-accent);
+  border-left: 2px solid var(--ctf-accent);
+}
+
+.hud-panel::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; right: -1px; width: 15px; height: 15px;
+  border-bottom: 2px solid var(--ctf-accent);
+  border-right: 2px solid var(--ctf-accent);
+}
+
+.hud-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: var(--ctf-accent);
+  opacity: 0.8;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(0, 242, 255, 0.03);
+}
+
+/* --- Glows & Animations --- */
+
+.neon-glow {
+  box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+}
+
+.neon-text {
+  text-shadow: 0 0 8px rgba(0, 242, 255, 0.5);
+}
+
+/* --- Xterm Customization --- */
+
+.xterm-viewport::-webkit-scrollbar {
+  width: 4px;
+}
+
+.xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--ctf-accent);
+  border-radius: 10px;
+}
+
+/* --- Grid Motif --- */
+
+.grid-motif {
+  background-image: 
+    linear-gradient(var(--panel-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--panel-border) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(circle at center, black, transparent 80%);
+  opacity: 0.2;
+}
+
+/* --- Custom Checkbox --- */
+
+.hud-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--ctf-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.hud-checkbox-checked {
+  background: var(--ctf-accent);
+  box-shadow: 0 0 10px var(--ctf-accent);
+}
+
+/* --- Progress Bars --- */
+
+.hud-progress {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hud-progress-fill {
+  height: 100%;
+  background: var(--ctf-accent);
+  box-shadow: 0 0 10px var(--ctf-accent);
+}
