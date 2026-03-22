@@ -37,51 +37,51 @@ const LEVEL_FILESYSTEMS = [
       "/home/user/startup_project/assets": ["logo.png"]
     },
     contents: {
-      "/home/user/startup_project/config/init_key.txt": "Savol 1: git init"
+      "/home/user/startup_project/config/init_key.txt": "Javob 1: git init"
     }
   },
   {
+    id: 2,
     fs: {
       "/home/user": ["web_server"],
-      "/home/user/web_server": ["www", "logs"],
-      "/home/user/web_server/www": ["index.html"],
-      "/home/user/web_server/logs": ["status_check.txt"]
+      "/home/user/web_server": ["public", "src", "secrets"],
+      "/home/user/web_server/secrets": ["status_check.txt"]
     },
     contents: {
-      "/home/user/web_server/logs/status_check.txt": "Savol 2: git status"
+      "/home/user/web_server/secrets/status_check.txt": "Javob 2: git status"
     }
   },
   {
+    id: 3,
     fs: {
       "/home/user": ["database_migration"],
-      "/home/user/database_migration": ["migrations", "backup"],
-      "/home/user/database_migration/migrations": ["add_step.txt"],
-      "/home/user/database_migration/backup": ["db_old.sql"]
+      "/home/user/database_migration": ["schema", "scripts", "metadata"],
+      "/home/user/database_migration/metadata": ["add_flag.txt"]
     },
     contents: {
-      "/home/user/database_migration/migrations/add_step.txt": "Savol 3: git add"
+      "/home/user/database_migration/metadata/add_flag.txt": "Javob 3: git add ."
     }
   },
   {
+    id: 4,
     fs: {
       "/home/user": ["security_update"],
-      "/home/user/security_update": ["patches", "audit"],
-      "/home/user/security_update/patches": ["patch_01.diff"],
-      "/home/user/security_update/audit": ["commit_log.txt"]
+      "/home/user/security_update": ["patches", "logs", "restricted"],
+      "/home/user/security_update/restricted": ["commit_token.txt"]
     },
     contents: {
-      "/home/user/security_update/audit/commit_log.txt": "Savol 4: git commit -m \"O'zgarishlar haqida qisqacha xabar\""
+      "/home/user/security_update/restricted/commit_token.txt": "Javob 4: git commit -m \"O'zgarishlar haqida qisqacha xabar\""
     }
   },
   {
+    id: 5,
     fs: {
       "/home/user": ["legacy_system"],
-      "/home/user/legacy_system": ["old_code", "history"],
-      "/home/user/legacy_system/old_code": ["core.asm"],
+      "/home/user/legacy_system": ["old_code", "history", "logs"],
       "/home/user/legacy_system/history": ["version_info.txt"]
     },
     contents: {
-      "/home/user/legacy_system/history/version_info.txt": "Savol 5: git log"
+      "/home/user/legacy_system/history/version_info.txt": "Javob 5: git log"
     }
   }
 ];
