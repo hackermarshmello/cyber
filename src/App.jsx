@@ -21,11 +21,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // --- Data ---
 const QUIZ_QUESTIONS = [
-  { id: 1, question: "Yangi Git repozitoriyasini yaratish (initialization) buyrug'i nima?", hint: "/home/user/startup_project/config/init_key.txt", flag: "git init" },
-  { id: 2, question: "Statusni tekshirish va o'zgarishlarni ko'rish buyrug'i?", hint: "/home/user/web_server/logs/status_check.txt", flag: "git status" },
-  { id: 3, question: "Barcha o'zgarishlarni kuting (staging area) buyrug'i?", hint: "/home/user/database_migration/migrations/add_step.txt", flag: "git add" },
-  { id: 4, question: "O'zgarishlarni saqlash (commit) va xabar qoldirish buyrug'i?", hint: "/home/user/security_update/audit/commit_log.txt", flag: "git commit -m \"O'zgarishlar haqida qisqacha xabar\"" },
-  { id: 5, question: "Loyiha tarixini (commit log) ko'rish buyrug'i?", hint: "/home/user/legacy_system/history/version_info.txt", flag: "git log" }
+  { id: 1, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 2-topshiriqqa o'ting.", hint: "/home/user/startup_project/config/init_key.txt", flag: "git init" },
+  { id: 2, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 3-topshiriqqa o'ting.", hint: "/home/user/web_server/logs/status_check.txt", flag: "git status" },
+  { id: 3, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 4-topshiriqqa o'ting.", hint: "/home/user/database_migration/migrations/add_step.txt", flag: "git add" },
+  { id: 4, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 5-topshiriqqa o'ting.", hint: "/home/user/security_update/audit/commit_log.txt", flag: "git commit -m \"O'zgarishlar haqida qisqacha xabar\"" },
+  { id: 5, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va yakuniy bosqichga o'ting.", hint: "/home/user/legacy_system/history/version_info.txt", flag: "git log" }
 ];
 
 const LEVEL_FILESYSTEMS = [
@@ -102,7 +102,7 @@ class JSMockShell {
   }
 
   getPrompt() {
-    return `\x1b[1;32muser@devops-ctf\x1b[0m:\x1b[1;34m${this.cwd}\x1b[0m$ `;
+    return `\x1b[1;36m➜  \x1b[1;34m${this.cwd}\x1b[0m \x1b[1;32mgit:(main)\x1b[0m `;
   }
 
   resolvePath(path) {
@@ -165,6 +165,32 @@ class JSMockShell {
 
     return `${cmd}: command not found\r\n`;
   }
+
+  getCompletions(line) {
+    const parts = line.split(/\s+/);
+    const lastPart = parts[parts.length - 1] || "";
+    const targetPath = this.resolvePath("."); 
+    const entries = this.fs[targetPath] || [];
+    
+    // Commands completion if it's the first part
+    if (parts.length === 1) {
+      const cmds = ["ls", "cd", "cat", "git", "clear", "pwd", "whoami"];
+      return cmds.filter(c => c.startsWith(lastPart));
+    }
+
+    let matches = entries.filter(e => e.startsWith(lastPart));
+    
+    // Only suggest directories for 'cd'
+    if (parts[0] === "cd") {
+      matches = matches.filter(e => this.fs[this.resolvePath(e)]);
+    }
+
+    // Append / to directories
+    return matches.map(m => {
+      const fullPath = this.resolvePath(m);
+      return this.fs[fullPath] ? m + "/" : m;
+    });
+  }
 }
 
 // --- Components ---
@@ -196,6 +222,8 @@ const TerminalPanel = ({ levelIdx }) => {
   const xtermRef = useRef(null);
   const shellRef = useRef(new JSMockShell(levelIdx));
   const bufferRef = useRef("");
+  const historyRef = useRef([]);
+  const hIdxRef = useRef(-1);
 
   useEffect(() => {
     shellRef.current.updateLevel(levelIdx);
@@ -230,14 +258,52 @@ const TerminalPanel = ({ levelIdx }) => {
     term.onData((data) => {
       if (data === "\r") {
         term.write("\r\n");
+        const line = bufferRef.current.trim();
+        if (line) {
+          historyRef.current = [line, ...historyRef.current.filter(h => h !== line)].slice(0, 50);
+        }
+        hIdxRef.current = -1;
         const output = shellRef.current.execute(bufferRef.current);
         term.write(output);
         term.write(shellRef.current.getPrompt());
         bufferRef.current = "";
+      } else if (data === "\x1b[A") { // Up Arrow
+        if (historyRef.current.length > 0 && hIdxRef.current < historyRef.current.length - 1) {
+          hIdxRef.current++;
+          const cmd = historyRef.current[hIdxRef.current];
+          // Clear current line
+          term.write("\b \b".repeat(bufferRef.current.length));
+          bufferRef.current = cmd;
+          term.write(cmd);
+        }
+      } else if (data === "\x1b[B") { // Down Arrow
+        if (hIdxRef.current > 0) {
+          hIdxRef.current--;
+          const cmd = historyRef.current[hIdxRef.current];
+          term.write("\b \b".repeat(bufferRef.current.length));
+          bufferRef.current = cmd;
+          term.write(cmd);
+        } else if (hIdxRef.current === 0) {
+          hIdxRef.current = -1;
+          term.write("\b \b".repeat(bufferRef.current.length));
+          bufferRef.current = "";
+        }
       } else if (data === "\x7f") { // Backspace
         if (bufferRef.current.length > 0) {
           bufferRef.current = bufferRef.current.slice(0, -1);
           term.write("\b \b");
+        }
+      } else if (data === "\t") { // Tab
+        const completions = shellRef.current.getCompletions(bufferRef.current);
+        if (completions.length === 1) {
+          const parts = bufferRef.current.split(/\s+/);
+          const lastPart = parts[parts.length - 1] || "";
+          const completion = completions[0].slice(lastPart.length);
+          bufferRef.current += completion;
+          term.write(completion);
+        } else if (completions.length > 1) {
+          term.write("\r\n" + completions.join("  ") + "\r\n");
+          term.write(shellRef.current.getPrompt() + bufferRef.current);
         }
       } else {
         bufferRef.current += data;
@@ -305,56 +371,67 @@ const App = () => {
   };
 
   return (
-    <div className="h-screen bg-[#05080a] p-6 flex flex-col gap-6 relative overflow-hidden">
+    <div className="min-h-screen lg:h-screen bg-[#05080a] p-4 lg:p-6 flex flex-col gap-4 lg:gap-6 relative overflow-hidden">
       {/* Background Decor */}
       <div className="fixed inset-0 grid-motif pointer-events-none" />
       
       {/* Top Header Section */}
-      <header className="flex items-center justify-between gap-6 z-20">
-        <div className="hud-panel flex items-center px-6 py-4 gap-6 bg-ctf-accent/5 flex-1 relative overflow-hidden">
-          <div className="flex items-center gap-6 border-r border-white/10 pr-6">
-            <div className="p-3 bg-ctf-accent/10 border border-ctf-accent/30 rounded-lg shadow-glow-accent">
-               <Trophy size={28} className="text-ctf-accent" />
+      <header className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 lg:gap-6 z-20">
+        <div className="hud-panel flex flex-col md:flex-row items-center px-4 lg:px-6 py-3 lg:py-4 gap-4 lg:gap-6 bg-ctf-accent/5 flex-1 relative overflow-hidden">
+          <div className="flex items-center gap-4 lg:gap-6 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 pr-0 md:pr-6 w-full md:w-auto justify-center md:justify-start">
+            <div className="p-2 lg:p-3 bg-ctf-accent/10 border border-ctf-accent/30 rounded-lg shadow-glow-accent">
+               <Trophy size={24} className="text-ctf-accent" />
             </div>
             <div className="flex flex-col">
-              <span className="text-2xl font-black neon-text text-white tracking-widest uppercase">DEVOPS CTF</span>
-              <span className="text-[10px] font-bold text-ctf-accent tracking-[0.4em] uppercase opacity-70">Operation: Sector Zero</span>
+              <span className="text-xl lg:text-2xl font-black neon-text text-white tracking-widest uppercase">DEVOPS CTF</span>
+              <span className="text-[9px] lg:text-[10px] font-bold text-ctf-accent tracking-[0.4em] uppercase opacity-70">Operation: Sector Zero</span>
             </div>
           </div>
-          <div className="flex items-center gap-4 border-r border-white/10 pr-6">
+          <div className="flex items-center gap-4 border-r border-white/10 pr-6 hidden md:flex">
             <Clock className="text-ctf-accent" size={20} />
-            <span className="text-2xl font-black neon-text text-white tracking-widest uppercase">{time}</span>
+            <span className="text-xl lg:text-2xl font-black neon-text text-white tracking-widest uppercase">{time}</span>
           </div>
-          <div className="flex items-center gap-6 overflow-hidden">
+          <div className="flex items-center gap-4 lg:gap-8 pl-0 md:pl-6 border-l-0 md:border-l border-white/10">
+            <div className="flex flex-col gap-1 items-center md:items-start">
+              <span className="text-[9px] lg:text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">Validated</span>
+              <span className="text-xl lg:text-2xl font-black text-white neon-text leading-none">{correctCount}</span>
+            </div>
+            <div className="flex flex-col gap-1 items-center md:items-start">
+              <span className="text-[9px] lg:text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">Errors</span>
+              <span className="text-xl lg:text-2xl font-black text-[#ff4b4b] neon-text leading-none">{wrongCount}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-6 overflow-hidden ml-auto hidden xl:flex">
             <div className="flex flex-col gap-1">
-              <span className="text-[12px] font-black text-slate-500 tracking-widest uppercase">System Load</span>
+              <span className="text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">System Load</span>
               <LineChart />
             </div>
             <div className="flex flex-col gap-1">
-              <span className="text-[12px] font-black text-slate-500 tracking-widest uppercase">Network Traffic</span>
+              <span className="text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">Net Traffic</span>
               <LineChart color="#00a2ff" />
             </div>
           </div>
         </div>
 
-        <div className="hud-panel px-10 py-4 flex items-center gap-8 bg-ctf-accent/5 border-ctf-accent/40">
+        <div className="hud-panel px-6 lg:px-10 py-3 lg:py-4 flex items-center justify-center lg:justify-start gap-6 lg:gap-8 bg-ctf-accent/5 border-ctf-accent/40">
            <div className="flex flex-col items-center">
-             <span className="text-[12px] font-black text-slate-500 tracking-widest uppercase mb-1">Scenario</span>
-             <span className="text-sm font-black text-white uppercase tracking-widest">GIT_SERVERLESS_MODE</span>
+             <span className="text-[11px] lg:text-[12px] font-black text-slate-500 tracking-widest uppercase mb-1">Scenario</span>
+             <span className="text-xs lg:text-sm font-black text-white uppercase tracking-widest">GIT_SERVERLESS</span>
            </div>
-           <div className="flex gap-3">
+           <div className="flex gap-2 lg:gap-3">
               {QUIZ_QUESTIONS.map((q, idx) => (
-                <div key={q.id} className={`w-3 h-3 border ${idx === currentIdx ? 'bg-ctf-accent border-ctf-accent shadow-glow-accent' : idx < currentIdx ? 'bg-white/40 border-white/20' : 'border-white/10'}`} />
+                <div key={q.id} className={`w-2 h-2 lg:w-3 lg:h-3 border ${idx === currentIdx ? 'bg-ctf-accent border-ctf-accent shadow-glow-accent' : idx < currentIdx ? 'bg-white/40 border-white/20' : 'border-white/10'}`} />
               ))}
            </div>
         </div>
       </header>
 
       {/* Main Layout Area */}
-      <div className="flex-1 flex gap-6 min-h-0 relative z-10 w-full">
+      <div className="flex-1 flex flex-col lg:flex-row gap-4 lg:gap-6 min-h-0 relative z-10 w-full overflow-hidden">
         
         {/* Left Side: MISSION CONTROL */}
-        <aside className="w-[480px] flex flex-col gap-6 shrink-0">
+        <aside className="w-full lg:w-[400px] xl:w-[450px] flex flex-col gap-4 lg:gap-6 shrink-0 overflow-y-auto pr-0 lg:pr-2">
           <HudPanel title="Mission Control (Qidiruv)">
              <div className="flex flex-col gap-6">
                 <div className="flex items-center justify-between border-b border-white/5 pb-4">
@@ -405,93 +482,45 @@ const App = () => {
                 </div>
              </div>
           </HudPanel>
-
-          <HudPanel title="Available Commands (Yordam)">
-             <div className="flex flex-col gap-4">
-                {[
-                  { cmd: "ls", desc: "Fayllarni ko'rish" },
-                  { cmd: "cd [path]", desc: "Papkani o'zgartirish" },
-                  { cmd: "cat [file]", desc: "Fayl ichini o'qish" },
-                  { cmd: "sudo [cmd]", desc: "Admin ruxsati bilan" },
-                  { cmd: "clear", desc: "Terminalni tozalash" },
-                  { cmd: "git init", desc: "Yangi repo yaratish" },
-                  { cmd: "git clone [url]", desc: "Reponi nusxalash" },
-                  { cmd: "git status", desc: "Git holatni ko'rish" },
-                  { cmd: "git add .", desc: "O'zgarishlarni qo'shish" },
-                  { cmd: "git commit", desc: "Versiyani saqlash" },
-                  { cmd: "git pull", desc: "Yangilanishlarni olish" },
-                  { cmd: "git push", desc: "O'zgarishlarni yuborish" },
-                  { cmd: "git log", desc: "Tarixni ko'rish" }
-                ].map((item, idx) => (
-                  <div key={idx} className="flex justify-between items-center border-b border-white/5 pb-2">
-                    <span className="text-ctf-accent font-mono text-[16px] font-bold uppercase tracking-wider">{item.cmd}</span>
-                    <span className="text-[13px] text-slate-400 uppercase font-bold tracking-widest">{item.desc}</span>
-                  </div>
-                ))}
-                <div className="mt-2 p-3 bg-ctf-accent/5 border border-ctf-accent/20 text-[11px] text-slate-400 uppercase tracking-widest leading-relaxed">
-                   Maslahat: Har bir darajaga o'tganingizda terminaldagi fayllar yangilanadi. `ls` qilib tekshirib turing!
-                </div>
-             </div>
-          </HudPanel>
         </aside>
 
         {/* Center Panel: TERMINAL */}
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
            <TerminalPanel levelIdx={currentIdx} />
         </div>
 
-        {/* Right Side: ANALYTICS */}
-        <aside className="w-[320px] flex flex-col gap-6 shrink-0">
-           <HudPanel title="Performance Metrics">
-              <div className="flex flex-col gap-8">
-                 <div className="flex flex-col gap-2">
-                    <div className="flex justify-between items-end">
-                       <span className="text-[12px] font-black text-slate-500 tracking-widest uppercase">Quiz Grade</span>
-                       <span className="text-4xl font-black text-ctf-accent neon-text">{getGrade()}</span>
-                    </div>
-                    <div className="hud-progress mt-2"><div className="hud-progress-fill" style={{ width: `${(correctCount * 100) / 5}%` }} /></div>
-                 </div>
-
-                 <div className="grid grid-cols-2 gap-4">
-                    <div className="hud-panel p-4 bg-white/5">
-                       <div className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-2">Validated</div>
-                       <div className="text-3xl font-black text-white">{correctCount}</div>
-                    </div>
-                    <div className="hud-panel p-4 bg-white/5 border-red-500/20">
-                       <div className="text-[12px] font-black text-slate-500 uppercase tracking-widest mb-2">Errors</div>
-                       <div className="text-3xl font-black text-red-400">{wrongCount}</div>
-                    </div>
-                 </div>
-
-                 <div className="flex flex-col gap-4">
-                    <div className="flex justify-between text-[14px] font-bold uppercase tracking-widest text-slate-400">
-                       <span>Data Integrity</span>
-                       <span className="text-ctf-accent">{Math.max(100 - (wrongCount * 10), 0)}%</span>
-                    </div>
-                    <div className="flex justify-between text-[14px] font-bold uppercase tracking-widest text-slate-400">
-                       <span>Score Multiplier</span>
-                       <span className="text-ctf-accent">x{1.0 + (correctCount * 0.2)}</span>
-                    </div>
-                 </div>
-              </div>
-           </HudPanel>
-
-           <HudPanel title="Terminal Feed" className="flex-1">
-              <div className="flex flex-col gap-4 overflow-hidden">
-                 {[1, 2, 3, 4].map(i => (
-                    <div key={i} className="flex gap-4 border-l-2 border-ctf-accent/30 pl-4 py-1">
-                       <div className="w-8 h-8 flex items-center justify-center bg-ctf-accent/5">
-                          <AlertCircle size={14} className="text-ctf-accent" />
-                       </div>
-                       <div className="flex flex-col">
-                          <span className="text-[12px] font-black text-slate-500 uppercase tracking-widest">Entry 0{i}X</span>
-                          <span className="text-[13px] text-white/50 truncate">Syncing with sector 0{i+1}...</span>
-                       </div>
-                    </div>
+        {/* Right Side: COMMANDS */}
+        <aside className="w-full lg:w-[400px] xl:w-[450px] flex flex-col gap-4 lg:gap-6 shrink-0 overflow-y-auto">
+          <HudPanel title="Available Commands (Yordam)">
+              <div className="flex flex-col gap-4">
+                 {[
+                   { cmd: "ls", desc: "Fayllarni ko'rish" },
+                   { cmd: "cd [path]", desc: "Papkani o'zgartirish" },
+                   { cmd: "cat [file]", desc: "Fayl ichini o'qish" },
+                   { cmd: "git init", desc: "Yangi repo yaratish" },
+                   { cmd: "git status", desc: "Git holatni ko'rish" },
+                   { cmd: "git add .", desc: "O'zgarishlarni qo'shish" },
+                   { cmd: "git commit", desc: "Versiyani saqlash" },
+                   { cmd: "git branch", desc: "Shoxlarni ko'rish" },
+                   { cmd: "git checkout", desc: "Shoxni almashtirish" },
+                   { cmd: "git merge", desc: "Shoxni birlashtirish" },
+                   { cmd: "git pull", desc: "Yangilanishlarni olish" },
+                   { cmd: "git push", desc: "O'zgarishlarni yuborish" },
+                   { cmd: "git remote -v", desc: "Masofaviy repolar" },
+                   { cmd: "git stash", desc: "Vaqtincha saqlash" }
+                 ].map((item, idx) => (
+                   <div key={idx} className="flex justify-between items-center border-b border-white/5 pb-2">
+                     <span className="text-ctf-accent font-mono text-[16px] font-bold uppercase tracking-wider">{item.cmd}</span>
+                     <span className="text-[13px] text-slate-400 uppercase font-bold tracking-widest">{item.desc}</span>
+                   </div>
                  ))}
+                 <div className="mt-2 p-3 bg-ctf-accent/5 border border-ctf-accent/20 text-[11px] text-slate-400 uppercase tracking-widest leading-relaxed">
+                    Maslahat: Har bir darajaga o'tganingizda terminaldagi fayllar yangilanadi. `ls` qilib tekshirib turing!
+                 </div>
               </div>
-           </HudPanel>
+          </HudPanel>
         </aside>
+
       </div>
 
       <AnimatePresence>
