@@ -37,7 +37,7 @@ const LEVEL_FILESYSTEMS = [
       "/home/user/startup_project/assets": ["logo.png"]
     },
     contents: {
-      "/home/user/startup_project/config/init_key.txt": "Javob 1: git init"
+      "/home/user/startup_project/config/init_key.txt": "Javob: git init"
     }
   },
   {
@@ -48,7 +48,7 @@ const LEVEL_FILESYSTEMS = [
       "/home/user/web_server/secrets": ["status_check.txt"]
     },
     contents: {
-      "/home/user/web_server/secrets/status_check.txt": "Javob 2: git status"
+      "/home/user/web_server/secrets/status_check.txt": "Javob: git status"
     }
   },
   {
@@ -59,7 +59,7 @@ const LEVEL_FILESYSTEMS = [
       "/home/user/database_migration/metadata": ["add_flag.txt"]
     },
     contents: {
-      "/home/user/database_migration/metadata/add_flag.txt": "Javob 3: git add ."
+      "/home/user/database_migration/metadata/add_flag.txt": "Javob: git add ."
     }
   },
   {
@@ -70,7 +70,7 @@ const LEVEL_FILESYSTEMS = [
       "/home/user/security_update/restricted": ["commit_token.txt"]
     },
     contents: {
-      "/home/user/security_update/restricted/commit_token.txt": "Javob 4: git commit -m \"O'zgarishlar haqida qisqacha xabar\""
+      "/home/user/security_update/restricted/commit_token.txt": "Javob: git commit -m \"O'zgarishlar haqida qisqacha xabar\""
     }
   },
   {
@@ -81,7 +81,7 @@ const LEVEL_FILESYSTEMS = [
       "/home/user/legacy_system/history": ["version_info.txt"]
     },
     contents: {
-      "/home/user/legacy_system/history/version_info.txt": "Javob 5: git log"
+      "/home/user/legacy_system/history/version_info.txt": "Javob: git log"
     }
   }
 ];
