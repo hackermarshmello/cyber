@@ -21,11 +21,41 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // --- Data ---
 const QUIZ_QUESTIONS = [
-  { id: 1, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 2-topshiriqqa o'ting.", hint: "/home/user/startup_project/config/init_key.txt", flag: "git init" },
-  { id: 2, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 3-topshiriqqa o'ting.", hint: "/home/user/web_server/logs/status_check.txt", flag: "git status" },
-  { id: 3, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 4-topshiriqqa o'ting.", hint: "/home/user/database_migration/migrations/add_step.txt", flag: "git add" },
-  { id: 4, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 5-topshiriqqa o'ting.", hint: "/home/user/security_update/audit/commit_log.txt", flag: "git commit -m \"O'zgarishlar haqida qisqacha xabar\"" },
-  { id: 5, question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va yakuniy bosqichga o'ting.", hint: "/home/user/legacy_system/history/version_info.txt", flag: "git log" }
+  { 
+    id: 1, 
+    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 2-topshiriqqa o'ting.", 
+    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите ко 2-му заданию.",
+    hint: "/home/user/startup_project/config/init_key.txt", 
+    flag: "git init" 
+  },
+  { 
+    id: 2, 
+    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 3-topshiriqqa o'ting.", 
+    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к 3-му заданию.",
+    hint: "/home/user/web_server/logs/status_check.txt", 
+    flag: "git status" 
+  },
+  { 
+    id: 3, 
+    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 4-topshiriqqa o'ting.", 
+    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к 4-му заданию.",
+    hint: "/home/user/database_migration/migrations/add_step.txt", 
+    flag: "git add" 
+  },
+  { 
+    id: 4, 
+    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 5-topshiriqqa o'ting.", 
+    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к 5-му заданию.",
+    hint: "/home/user/security_update/audit/commit_log.txt", 
+    flag: "git commit -m \"O'zgarishlar haqida qisqacha xabar\"" 
+  },
+  { 
+    id: 5, 
+    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va yakuniy bosqichga o'ting.", 
+    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к финальному этапу.",
+    hint: "/home/user/legacy_system/history/version_info.txt", 
+    flag: "git log" 
+  }
 ];
 
 const LEVEL_FILESYSTEMS = [
@@ -439,9 +469,12 @@ const App = () => {
                    <div className="text-[11px] font-bold text-ctf-accent tracking-[0.3em] uppercase opacity-70">Sector: 0{currentIdx + 1}X</div>
                 </div>
 
-                <div className="py-4">
+                <div className="py-4 flex flex-col gap-4">
                   <p className="text-[22px] font-bold leading-relaxed text-white font-outfit">
                     {currentQ.question}
+                  </p>
+                  <p className="text-lg font-medium leading-relaxed text-slate-400 font-outfit border-l-2 border-ctf-accent/30 pl-4 italic">
+                    {currentQ.question_ru}
                   </p>
                 </div>
 
