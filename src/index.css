@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700;800&family=Outfit:wght@300;400;500;600;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&family=Outfit:wght@400;700;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,120 +6,156 @@
 
 :root {
   --ctf-accent: #00f2ff;
-  --ctf-secondary: #00a2ff;
   --ctf-bg: #05080a;
-  --panel-border: rgba(0, 242, 255, 0.15);
-  --panel-bg: rgba(0, 20, 30, 0.4);
+  --ctf-panel-bg: rgba(0, 242, 255, 0.015);
+  --ctf-border: rgba(0, 242, 255, 0.12);
+  --ctf-border-bright: rgba(0, 242, 255, 0.35);
+  --glow-shadow: 0 0 8px rgba(0, 242, 255, 0.15);
 }
 
 body {
   margin: 0;
   background-color: var(--ctf-bg);
+  color: #fff;
   font-family: 'Outfit', sans-serif;
-  color: #e0f2f1;
-  font-size: 18px;
   overflow: hidden;
+  height: 100vh;
+  width: 100vw;
 }
 
-/* --- eDEX-UI HUD Styles --- */
-
-.hud-panel {
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  backdrop-filter: blur(20px);
-  position: relative;
-  transition: all 0.3s ease;
+/* CRT Effects */
+.crt-overlay {
+  position: fixed;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: 
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.15) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.03));
+  z-index: 9999;
+  background-size: 100% 3px, 3px 100%;
+  pointer-events: none;
 }
 
-.hud-panel::before {
-  content: '';
-  position: absolute;
-  top: -1px; left: -1px; width: 15px; height: 15px;
-  border-top: 2px solid var(--ctf-accent);
-  border-left: 2px solid var(--ctf-accent);
+.crt-flicker {
+  animation: flicker 0.15s infinite;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 16, 16, 0.02);
+  z-index: 9998;
 }
 
-.hud-panel::after {
-  content: '';
-  position: absolute;
-  bottom: -1px; right: -1px; width: 15px; height: 15px;
-  border-bottom: 2px solid var(--ctf-accent);
-  border-right: 2px solid var(--ctf-accent);
+@keyframes flicker {
+  0% { opacity: 0.05; }
+  50% { opacity: 0.1; }
+  100% { opacity: 0.05; }
 }
 
-.hud-title {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.25em;
-  color: var(--ctf-accent);
-  opacity: 0.8;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--panel-border);
-  background: rgba(0, 242, 255, 0.03);
+/* Phosphor Glow */
+.phosphor-glow {
+  filter: drop-shadow(0 0 4px var(--ctf-accent));
 }
 
-/* --- Glows & Animations --- */
-
-.neon-glow {
-  box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+/* Grid Background */
+.grid-motif {
+  background-image: 
+    linear-gradient(var(--ctf-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ctf-border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center center;
+  mask-image: radial-gradient(circle at center, black 10%, transparent 90%);
+  opacity: 0.06;
 }
 
 .neon-text {
-  text-shadow: 0 0 8px rgba(0, 242, 255, 0.5);
+  text-shadow: 0 0 5px rgba(0, 242, 255, 0.4);
 }
 
-/* --- Xterm Customization --- */
+/* eDEX Slanted Tabs */
+.slanted-tab {
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 0% 100%);
+  padding-right: 2.5rem !important;
+}
 
+.slanted-tab-active {
+  background: var(--ctf-accent) !important;
+  color: #000 !important;
+  clip-path: polygon(0 0, 92% 0, 100% 100%, 0% 100%);
+  font-weight: 900 !important;
+}
+
+/* Refined HUD Panel */
+.hud-panel {
+  background: var(--ctf-panel-bg);
+  border: 1px solid var(--ctf-border);
+  position: relative;
+  backdrop-filter: blur(1px);
+}
+
+.hud-panel::before,
+.hud-panel::after,
+.hud-corner-tr,
+.hud-corner-bl {
+  content: '';
+  position: absolute;
+  width: 8px; height: 8px;
+  border: 1px solid transparent; /* thinner for fidelity */
+  pointer-events: none;
+}
+
+.hud-panel::before { top: -1px; left: -1px; border-top-color: var(--ctf-accent); border-left-color: var(--ctf-accent); opacity: 0.6; }
+.hud-panel::after { bottom: -1px; right: -1px; border-bottom-color: var(--ctf-accent); border-right-color: var(--ctf-accent); opacity: 0.6; }
+.hud-corner-tr { top: -1px; right: -1px; border-top-color: var(--ctf-accent); border-right-color: var(--ctf-accent); opacity: 0.6; }
+.hud-corner-bl { bottom: -1px; left: -1px; border-bottom-color: var(--ctf-accent); border-left-color: var(--ctf-accent); opacity: 0.6; }
+
+.hud-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  padding: 1px 12px;
+  background: var(--ctf-accent);
+  color: #000;
+  width: fit-content;
+  margin-top: -1px;
+  margin-left: 15px;
+  box-shadow: 0 0 5px rgba(0, 242, 255, 0.2);
+}
+
+.shadow-glow-accent {
+  box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ctf-accent);
+  opacity: 0.5;
+}
+
+/* Keyboard Styling */
+.key-cap {
+  transition: all 0.08s ease;
+  user-select: none;
+  font-family: 'JetBrains Mono', monospace;
+}
+.key-cap:active {
+  background: var(--ctf-accent) !important;
+  color: #000 !important;
+  box-shadow: 0 0 8px var(--ctf-accent);
+  transform: scale(0.95);
+}
+
+/* Terminal Adjustments */
 .xterm-viewport::-webkit-scrollbar {
-  width: 4px;
+  display: none;
 }
-
-.xterm-viewport::-webkit-scrollbar-thumb {
-  background: var(--ctf-accent);
-  border-radius: 10px;
-}
-
-/* --- Grid Motif --- */
-
-.grid-motif {
-  background-image: 
-    linear-gradient(var(--panel-border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--panel-border) 1px, transparent 1px);
-  background-size: 50px 50px;
-  mask-image: radial-gradient(circle at center, black, transparent 80%);
-  opacity: 0.2;
-}
-
-/* --- Custom Checkbox --- */
-
-.hud-checkbox {
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--ctf-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-}
-
-.hud-checkbox-checked {
-  background: var(--ctf-accent);
-  box-shadow: 0 0 10px var(--ctf-accent);
-}
-
-/* --- Progress Bars --- */
-
-.hud-progress {
-  height: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.hud-progress-fill {
-  height: 100%;
-  background: var(--ctf-accent);
-  box-shadow: 0 0 10px var(--ctf-accent);
+.xterm-container {
+  padding: 10px;
 }

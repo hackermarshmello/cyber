@@ -1,18 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Terminal as TerminalIcon, 
-  Activity, 
-  Cpu, 
-  Shield, 
-  Database, 
-  Globe, 
+import {
+  Terminal as TerminalIcon,
+  Activity,
+  Cpu,
+  Shield,
+  Database,
+  Globe,
   AlertCircle,
   Trophy,
   ArrowRight,
   Clock,
   Zap,
   HardDrive,
-  Network
+  Network,
+  Folder,
+  File,
+  FileText,
+  Image as ImageIcon,
+  Archive,
+  Database as DbIcon,
+  ChevronUp,
+  Monitor
 } from 'lucide-react';
 import { Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
@@ -21,101 +29,144 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 // --- Data ---
 const QUIZ_QUESTIONS = [
-  { 
-    id: 1, 
-    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 2-topshiriqqa o'ting.", 
-    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите ко 2-му заданию.",
-    hint: "/home/user/startup_project/config/init_key.txt", 
-    flag: "git init" 
-  },
-  { 
-    id: 2, 
-    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 3-topshiriqqa o'ting.", 
-    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к 3-му заданию.",
-    hint: "/home/user/web_server/logs/status_check.txt", 
-    flag: "git status" 
-  },
-  { 
-    id: 3, 
-    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 4-topshiriqqa o'ting.", 
-    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к 4-му заданию.",
-    hint: "/home/user/database_migration/migrations/add_step.txt", 
-    flag: "git add" 
-  },
-  { 
-    id: 4, 
-    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va 5-topshiriqqa o'ting.", 
-    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к 5-му заданию.",
-    hint: "/home/user/security_update/audit/commit_log.txt", 
-    flag: "git commit -m \"O'zgarishlar haqida qisqacha xabar\"" 
-  },
-  { 
-    id: 5, 
-    question: "Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va yakuniy bosqichga o'ting.", 
-    question_ru: "Внутри папок есть .txt файл, внутри которого спрятана команда git. Найдите её и перейдите к финальному этапу.",
-    hint: "/home/user/legacy_system/history/version_info.txt", 
-    flag: "git log" 
-  }
-];
-
-const LEVEL_FILESYSTEMS = [
   {
-    fs: {
-      "/home/user": ["documents", "startup_project"],
-      "/home/user/startup_project": ["config", "assets"],
-      "/home/user/startup_project/config": ["init_key.txt"],
-      "/home/user/startup_project/assets": ["logo.png"]
-    },
-    contents: {
-      "/home/user/startup_project/config/init_key.txt": "Javob: git init"
-    }
+    id: 1,
+    question: "[DARAJA 1 - BASE64] /home/user/mission папkасига киринг. 4 та файл бор — биттаси Base64 шифрлаган. `cat` билан ўқинг ва `decode` билан очинг.",
+    question_ru: "[УРОВЕНЬ 1 - BASE64] Зайдите в /home/user/mission. Из 4 файлов один содержит Base64-шифр. Читайте через cat, декодируйте через decode.",
+    hint: "/home/user/mission/",
+    flag: "ADM DILYA"
   },
   {
     id: 2,
-    fs: {
-      "/home/user": ["web_server"],
-      "/home/user/web_server": ["public", "src", "secrets"],
-      "/home/user/web_server/secrets": ["status_check.txt"]
-    },
-    contents: {
-      "/home/user/web_server/secrets/status_check.txt": "Javob: git status"
-    }
+    question: "[DARAJA 2 - HEX] /home/user/audit папkасига киринг. 4 та фaйл бор — биттаси Hex шифрлаган. `cat` билан ўқинг ва `hexdecode` билан очинг.",
+    question_ru: "[УРОВЕНЬ 2 - HEX] Зайдите в /home/user/audit. Из 4 файлов один — Hex-шифр. Читайте через cat, декодируйте через hexdecode.",
+    hint: "/home/user/audit/",
+    flag: "ADM AYUBHON"
   },
   {
     id: 3,
-    fs: {
-      "/home/user": ["database_migration"],
-      "/home/user/database_migration": ["schema", "scripts", "metadata"],
-      "/home/user/database_migration/metadata": ["add_flag.txt"]
-    },
-    contents: {
-      "/home/user/database_migration/metadata/add_flag.txt": "Javob: git add ."
-    }
+    question: "[DARAJA 3 - ROT13] /home/user/secrets папkасига киринг. 4 та файл бор — биттаси ROT13 шифрлаган. `cat` билан ўқинг ва `rot13` билан очинг.",
+    question_ru: "[УРОВЕНЬ 3 - ROT13] Зайдите в /home/user/secrets. Из 4 файлов один — ROT13-шифр. Читайте через cat, декодируйте через rot13.",
+    hint: "/home/user/secrets/",
+    flag: "CTF{r0t13_1z_c001}"
   },
   {
     id: 4,
-    fs: {
-      "/home/user": ["security_update"],
-      "/home/user/security_update": ["patches", "logs", "restricted"],
-      "/home/user/security_update/restricted": ["commit_token.txt"]
-    },
-    contents: {
-      "/home/user/security_update/restricted/commit_token.txt": "Javob: git commit -m \"O'zgarishlar haqida qisqacha xabar\""
-    }
+    question: "[DARAJA 4 - TESKARI BASE64] /home/user/.hidden папkасига киринг. 4 та файл бор — биттаси тескари Base64. `cat` → `rev` → `decode` тартибида ишланг.",
+    question_ru: "[УРОВЕНЬ 4 - REVERSE BASE64] Зайдите в /home/user/.hidden. Один из 4 файлов — перевёрнутый Base64. Используйте: cat → rev → decode.",
+    hint: "/home/user/.hidden/",
+    flag: "CHOOL21"
   },
   {
     id: 5,
-    fs: {
-      "/home/user": ["legacy_system"],
-      "/home/user/legacy_system": ["old_code", "history", "logs"],
-      "/home/user/legacy_system/history": ["version_info.txt"]
-    },
-    contents: {
-      "/home/user/legacy_system/history/version_info.txt": "Javob: git log"
-    }
+    question: "[DARAJA 5 - IKKI KARRA BASE64] /home/user/staged папkасига киринг. 4 та файл бор. Берилган шифрни `decode` билан ОЧИ — олинган натижани яна `decode` қaлинг.",
+    question_ru: "[УРОВЕНЬ 5 - ДВОЙНОЙ BASE64] Зайдите в /home/user/staged. Один из 4 файлов дважды закодирован. Примените decode дважды.",
+    hint: "/home/user/staged/",
+    flag: "SCHOOL21 INTENSIVE"
+  },
+  {
+    id: 6,
+    question: "[DARAJA 6 - CAESAR+7 - FINAL] /home/user/vault папkасига киринг. 4 та файл бор — биттаси Caesar шифри. Buyruq: `cat caesar.txt` → keyin `caesar 7 <matn>` (orasida bo'shliq bor!). Natijani flag maydoniga kiriting.",
+    question_ru: "[УРОВЕНЬ 6 - ЦЕЗАРЬ+7 - ФИНАЛ] Зайдите в /home/user/vault. Команда: cat caesar.txt → затем caesar 7 <текст> (с пробелом!). Введите результат в поле flag.",
+    hint: "/home/user/vault/",
+    flag: "CTF{c43s4r_7_FTW}"
   }
 ];
 
+const DECOY_MSG = "sen shifirni topa olmading school 21 da maqsading sari harakat qilib uqisang albatda school 21 bilan maqsadinga yetasan suz bulsin";
+
+const LEVEL_FILESYSTEMS = [
+  // Level 1: Base64
+  {
+    fs: {
+      "/": ["home", "var", "opt"],
+      "/home": ["user"],
+      "/home/user": ["mission", "downloads", ".bashrc"],
+      "/home/user/mission": ["readme.txt", "notes.md", "secret.enc", "decoy.log"]
+    },
+    contents: {
+      "/home/user/mission/readme.txt": DECOY_MSG,
+      "/home/user/mission/notes.md": DECOY_MSG,
+      "/home/user/mission/secret.enc": "QURNIERJTFlB",
+      "/home/user/mission/decoy.log": DECOY_MSG
+    }
+  },
+  // Level 2: Hex
+  {
+    fs: {
+      "/": ["home"],
+      "/home": ["user"],
+      "/home/user": ["audit", "downloads", ".bashrc"],
+      "/home/user/audit": ["auth.log", "kernel.log", "flag.hex", "events.log"]
+    },
+    contents: {
+      "/home/user/audit/auth.log": DECOY_MSG,
+      "/home/user/audit/kernel.log": DECOY_MSG,
+      "/home/user/audit/flag.hex": "41444d2041595542484f4e",
+      "/home/user/audit/events.log": DECOY_MSG
+    }
+  },
+  // Level 3: ROT13
+  {
+    fs: {
+      "/": ["home"],
+      "/home": ["user"],
+      "/home/user": ["secrets", "downloads", ".bashrc"],
+      "/home/user/secrets": ["config.bak", "cipher.txt", "access.key", "users.db"]
+    },
+    contents: {
+      "/home/user/secrets/config.bak": DECOY_MSG,
+      "/home/user/secrets/cipher.txt": "PGS{e0g13_1m_p001}",
+      "/home/user/secrets/access.key": DECOY_MSG,
+      "/home/user/secrets/users.db": DECOY_MSG
+    }
+  },
+  // Level 4: Reversed Base64
+  {
+    fs: {
+      "/": ["home"],
+      "/home": ["user"],
+      "/home/user": [".hidden", "downloads", ".bashrc"],
+      "/home/user/.hidden": ["trap.txt", "encoded.dat", "empty.bin", "notes.enc"]
+    },
+    contents: {
+      "/home/user/.hidden/trap.txt": DECOY_MSG,
+      "/home/user/.hidden/encoded.dat": "==QMyw0TPh0Q",
+      "/home/user/.hidden/empty.bin": DECOY_MSG,
+      "/home/user/.hidden/notes.enc": DECOY_MSG
+    }
+  },
+  // Level 5: Double Base64
+  {
+    fs: {
+      "/": ["home"],
+      "/home": ["user"],
+      "/home/user": ["staged", "downloads", ".bashrc"],
+      "/home/user/staged": ["payload.bin", "cmd.sh", "dbl.b64", "readme"]
+    },
+    contents: {
+      "/home/user/staged/payload.bin": DECOY_MSG,
+      "/home/user/staged/cmd.sh": DECOY_MSG,
+      "/home/user/staged/dbl.b64": "VTBOSVQwOU1NakVnU1U1VVJVNVRTVlpG",
+      "/home/user/staged/readme": DECOY_MSG
+    }
+  },
+  // Level 6: Caesar+7
+  {
+    fs: {
+      "/": ["home"],
+      "/home": ["user"],
+      "/home/user": ["vault", "downloads", ".bashrc"],
+      "/home/user/vault": ["manifest.txt", "vault.key", "caesar.txt", "checksum.md5"]
+    },
+    contents: {
+      "/home/user/vault/manifest.txt": DECOY_MSG,
+      "/home/user/vault/vault.key": DECOY_MSG,
+      "/home/user/vault/caesar.txt": "JAM{j43z4y_7_MAD}",
+      "/home/user/vault/checksum.md5": DECOY_MSG
+    }
+  }
+];
 // --- JS MockShell Logic ---
 
 class JSMockShell {
@@ -132,7 +183,8 @@ class JSMockShell {
   }
 
   getPrompt() {
-    return `\x1b[1;36m➜  \x1b[1;34m${this.cwd}\x1b[0m \x1b[1;32mgit:(main)\x1b[0m `;
+    const displayCwd = this.cwd.replace("/home/user", "~");
+    return `\x1b[1;32mhacker@cyber-ctf\x1b[0m:\x1b[1;34m${displayCwd}$\x1b[0m `;
   }
 
   resolvePath(path) {
@@ -154,7 +206,7 @@ class JSMockShell {
       const flags = args.filter(a => a.startsWith("-"));
       const paths = args.filter(a => !a.startsWith("-"));
       const targetPath = this.resolvePath(paths[0] || ".");
-      
+
       if (this.fs[targetPath]) {
         let entries = [...this.fs[targetPath]];
         if (!flags.some(f => f.includes("a"))) {
@@ -181,17 +233,81 @@ class JSMockShell {
       return `cat: ${args[0]}: No such file or directory\r\n`;
     }
 
-    if (cmd === "git") {
-      const sub = args[0];
-      if (sub === "status") return "On branch main\r\nnothing to commit, working tree clean\r\n";
-      if (sub === "log") return "commit a1b2c3d4...\r\nAuthor: User <user@ctf>\r\n\r\n    Initial commit\r\n";
-      if (["init", "add", "commit", "push", "pull"].includes(sub)) return `Successfully executed git ${sub}.\r\n`;
-      return "usage: git <command> [<args>]\r\n";
+    if (cmd === "nmap" || cmd === "ssh" || cmd === "grep") {
+      return `\x1b[31m[!] Command execution blocked in this sandbox.\x1b[0m\r\n`;
+    }
+
+    if (cmd === "decode") {
+      const input = args.join(" ");
+      if (!input) return `Usage: decode <base64_string>\r\n`;
+      try { return `\x1b[33m[BASE64]\x1b[0m ${atob(input)}\r\n`; }
+      catch (e) { return `\x1b[31m[!] Invalid Base64. Check the string.\x1b[0m\r\n`; }
+    }
+
+    if (cmd === "hexdecode") {
+      const hex = args.join("").replace(/\s/g, "");
+      if (!hex) return `Usage: hexdecode <hex_string>\r\n`;
+      try {
+        const bytes = hex.match(/.{1,2}/g) || [];
+        const text = bytes.map(b => String.fromCharCode(parseInt(b, 16))).join("");
+        return `\x1b[33m[HEX]\x1b[0m ${text}\r\n`;
+      } catch (e) { return `\x1b[31m[!] Invalid hex string.\x1b[0m\r\n`; }
+    }
+
+    if (cmd === "rot13") {
+      const input = args.join(" ");
+      if (!input) return `Usage: rot13 <text>\r\n`;
+      const result = input.replace(/[a-zA-Z]/g, c => {
+        const base = c <= 'Z' ? 65 : 97;
+        return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+      });
+      return `\x1b[33m[ROT13]\x1b[0m ${result}\r\n`;
+    }
+
+    if (cmd === "rev") {
+      const input = args.join(" ");
+      if (!input) return `Usage: rev <text>\r\n`;
+      return `\x1b[33m[REV]\x1b[0m ${input.split("").reverse().join("")}\r\n`;
+    }
+
+    if (cmd === "caesar" || cmd === "caesar7") {
+      let shift, text;
+      if (cmd === "caesar7") {
+        shift = 7;
+        text = args.join(" ");
+      } else {
+        shift = parseInt(args[0]);
+        text = args.slice(1).join(" ");
+      }
+      if (isNaN(shift) || !text) return `Usage: caesar <shift> <text>\r\n`;
+      const result = text.replace(/[a-zA-Z]/g, c => {
+        const base = c <= 'Z' ? 65 : 97;
+        return String.fromCharCode(((c.charCodeAt(0) - base - shift + 26 * 4) % 26) + base);
+      });
+      return `\x1b[33m[CAESAR-${shift}]\x1b[0m ${result}\r\n`;
+    }
+
+    if (cmd === "strings") {
+      const target = this.resolvePath(args[0]);
+      if (this.contents[target]) {
+        const lines = this.contents[target].split('\n').filter(l => l.trim().length > 3);
+        return lines.join('\r\n') + '\r\n';
+      }
+      return `strings: ${args[0]}: No such file or directory\r\n`;
+    }
+
+    if (cmd === "file") {
+      const target = this.resolvePath(args[0]);
+      if (this.contents[target]) return `${args[0]}: ASCII text\r\n`;
+      if (this.fs[target]) return `${args[0]}: directory\r\n`;
+      return `${args[0]}: cannot open (No such file or directory)\r\n`;
     }
 
     if (cmd === "clear") return "\x1b[2J\x1b[H";
     if (cmd === "pwd") return this.cwd + "\r\n";
     if (cmd === "whoami") return "user\r\n";
+    if (cmd === "echo") return args.join(" ") + "\r\n";
+    if (cmd === "id") return "uid=1000(user) gid=1000(user) groups=1000(user),4(adm),27(sudo)\r\n";
 
     return `${cmd}: command not found\r\n`;
   }
@@ -199,17 +315,17 @@ class JSMockShell {
   getCompletions(line) {
     const parts = line.split(/\s+/);
     const lastPart = parts[parts.length - 1] || "";
-    const targetPath = this.resolvePath("."); 
+    const targetPath = this.resolvePath(".");
     const entries = this.fs[targetPath] || [];
-    
+
     // Commands completion if it's the first part
     if (parts.length === 1) {
-      const cmds = ["ls", "cd", "cat", "git", "clear", "pwd", "whoami"];
+      const cmds = ["ls", "cd", "cat", "clear", "pwd", "whoami", "decode", "strings", "file", "echo", "id"];
       return cmds.filter(c => c.startsWith(lastPart));
     }
 
     let matches = entries.filter(e => e.startsWith(lastPart));
-    
+
     // Only suggest directories for 'cd'
     if (parts[0] === "cd") {
       matches = matches.filter(e => this.fs[this.resolvePath(e)]);
@@ -225,27 +341,253 @@ class JSMockShell {
 
 // --- Components ---
 
-const HudPanel = ({ children, title, className = "", noPadding = false }) => (
-  <div className={`hud-panel flex flex-col overflow-hidden ${className}`}>
-    {title && <div className="hud-title">{title}</div>}
-    <div className={`flex-1 relative ${noPadding ? '' : 'p-6'}`}>
-      {children}
+const WaveChart = ({ color = "#00f2ff", height = 40 }) => {
+  const points = [20, 45, 10, 60, 30, 75, 15, 50, 25, 65, 10, 40, 55, 20, 70, 30];
+  const pathData = `M 0 ${points[0]} ${points.map((p, i) => `L ${(i + 1) * 15} ${p}`).join(' ')}`;
+
+  return (
+    <div className="w-full overflow-hidden" style={{ height }}>
+      <svg width="100%" height="100%" viewBox="0 0 240 80" preserveAspectRatio="none">
+        {/* Static Wave - draws once on mount, no repeat */}
+        <motion.path
+          d={pathData}
+          fill="none"
+          stroke={color}
+          strokeWidth="1.5"
+          filter="blur(0.5px)"
+          initial={{ pathLength: 0 }}
+          animate={{ pathLength: 1 }}
+          transition={{ duration: 1.5, ease: "easeOut" }}
+        />
+        {/* Ghost */}
+        <path d={pathData} fill="none" stroke={color} strokeWidth="0.5" opacity="0.08" />
+      </svg>
     </div>
-  </div>
+  );
+};
+
+const HudPanel = ({ children, title, className = "", noPadding = false }) => {
+  const delay = useRef(Math.random() * 1.2).current;
+  return (
+    <motion.div
+      className={`hud-panel flex flex-col overflow-hidden ${className}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5, delay }}
+    >
+      <div className="hud-corner-tr" />
+      <div className="hud-corner-bl" />
+      {title && <div className="hud-title">{title}</div>}
+      <div className={`flex-1 relative overflow-hidden ${noPadding ? '' : 'p-3'}`}>
+        {children}
+      </div>
+    </motion.div>
+  );
+};
+
+const TopBar = ({ time }) => (
+  <motion.div initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8, delay: 0.1 }} className="flex items-stretch gap-0 h-10 border-b border-ctf-border bg-black/60 z-50">
+    <div className="flex flex-col justify-center px-4 border-r border-ctf-border min-w-[180px]">
+      <div className="text-[14px] font-black neon-text text-white tracking-widest leading-none">{time}</div>
+      <div className="text-[8px] text-slate-500 uppercase font-bold tracking-[0.2em] mt-1">System Operational</div>
+    </div>
+    <div className="flex-1 flex items-center gap-0">
+      {['MAIN -', 'EMPTY', 'EMPTY', 'EMPTY', 'EMPTY'].map((tab, i) => (
+        <div key={i} className={`h-full flex items-center px-8 text-[10px] font-black tracking-[0.3em] cursor-pointer transition-all slanted-tab ${i === 0 ? 'slanted-tab-active' : 'text-slate-500 hover:text-ctf-accent'}`}>
+          {tab}
+        </div>
+      ))}
+    </div>
+    <div className="flex items-center px-6 gap-6 text-[9px] font-black uppercase text-slate-500 tracking-widest border-l border-ctf-border">
+      <span className="hover:text-ctf-accent cursor-pointer">Panel</span>
+      <span className="hover:text-ctf-accent cursor-pointer text-ctf-accent">Network</span>
+    </div>
+  </motion.div>
 );
 
-const LineChart = ({ color = "#00f2ff" }) => (
-  <div className="flex items-end gap-1 h-12 w-32">
-    {[30, 70, 45, 90, 65, 80, 50, 95].map((h, i) => (
-      <motion.div 
-        key={i} 
-        initial={{ height: 0 }} animate={{ height: `${h}%` }}
-        transition={{ duration: 0.5, delay: i * 0.1, repeat: Infinity, repeatType: "reverse" }}
-        className="w-full" style={{ backgroundColor: color, opacity: 0.4 }} 
-      />
-    ))}
-  </div>
+const SideBarLeft = () => {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: '2-digit' }).toUpperCase().split(' ');
+
+  return (
+    <motion.aside initial={{ x: -250, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.8, ease: 'easeOut', delay: 0.3 }} className="w-60 border-r border-ctf-border flex flex-col gap-1 p-1 bg-black/40 overflow-y-auto">
+      <HudPanel title="System Info" className="h-[220px]" noPadding>
+        <div className="p-3 flex flex-col gap-4">
+          <div className="flex justify-between items-start">
+            <div className="flex flex-col">
+              <span className="text-2xl font-black neon-text tracking-tighter">{now.getHours()}:{now.getMinutes().toString().padStart(2, '0')}:{now.getSeconds().toString().padStart(2, '0')}</span>
+              <div className="mt-1 text-[9px] text-slate-500 font-bold leading-tight">
+                {dateStr[2]} {dateStr[0]} {dateStr[1]}
+              </div>
+            </div>
+            <div className="flex flex-col text-[7px] text-slate-500 font-black text-right gap-[2px] uppercase tracking-tighter">
+              <div>Uptime: 1d 00:57</div>
+              <div>OS: Kali Linux</div>
+              <div>Arch: x86_64</div>
+            </div>
+          </div>
+
+          <div className="border-t border-ctf-border/20 pt-3">
+            <div className="text-[9px] text-slate-500 font-black uppercase tracking-widest mb-2 flex justify-between">
+              <span>CPU USAGE</span>
+              <span className="text-ctf-accent text-[8px]">Apple M4</span>
+            </div>
+            <div className="flex flex-col gap-2">
+              <div>
+                <div className="text-[7px] text-slate-500 mb-1 uppercase font-bold tracking-tighter"># 1-5  Avg. 48%</div>
+                <WaveChart height={30} />
+              </div>
+              <div>
+                <div className="text-[7px] text-slate-500 mb-1 uppercase font-bold tracking-tighter"># 6-10 Avg. 57%</div>
+                <WaveChart height={30} color="#00a2ff" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </HudPanel>
+
+      <HudPanel title="Memory" className="h-20">
+        <div className="flex flex-col gap-1">
+          <div className="flex justify-between text-[9px] font-black text-slate-500 uppercase tracking-tighter">
+            <span>SWAP</span>
+            <span>10.0 GIB</span>
+          </div>
+          <div className="h-[2px] bg-white/5 w-full relative mt-1">
+            <div className="absolute top-0 left-0 h-full bg-ctf-accent shadow-glow-accent" style={{ width: '40%' }} />
+          </div>
+          <div className="mt-2 flex justify-between text-[9px] font-black text-slate-500 uppercase tracking-tighter">
+            <span>MEMORY</span>
+            <span>68% USED</span>
+          </div>
+        </div>
+      </HudPanel>
+
+      <HudPanel title="Top Processes" className="flex-1 overflow-hidden">
+        <div className="text-[8px] font-mono leading-none h-full overflow-y-auto pr-1">
+          <div className="flex justify-between border-b border-ctf-border/30 pb-1 mb-1 text-slate-500 uppercase font-black tracking-tighter">
+            <span>Name</span>
+            <span>CPU</span>
+            <span className="hidden xl:inline">MEM</span>
+          </div>
+          {[
+            { p: 'eDEX-UI Helper', c: '120.4%', m: '2.4%' },
+            { p: 'systemd', c: '75.8%', m: '0.1%' },
+            { p: 'dockerd', c: '28.4%', m: '0.3%' },
+            { p: 'Xorg', c: '25.6%', m: '0.5%' },
+            { p: 'firefox', c: '15.2%', m: '4.8%' },
+            { p: 'node', c: '12.4%', m: '1.2%' },
+            { p: 'bash', c: '2.1%', m: '0.1%' },
+          ].map((proc, i) => (
+            <div key={i} className="flex justify-between py-[4px] border-b border-white/5 opacity-80 hover:opacity-100 transition-opacity">
+              <span className="truncate pr-1 w-24 uppercase">{proc.p}</span>
+              <span className="text-ctf-accent">{proc.c}</span>
+              <span className="hidden xl:inline">{proc.m}</span>
+            </div>
+          ))}
+        </div>
+      </HudPanel>
+    </motion.aside>
+  );
+};
+
+const SideBarRight = () => (
+  <motion.aside initial={{ x: 250, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.8, ease: 'easeOut', delay: 0.5 }} className="w-60 border-l border-ctf-border flex flex-col gap-1 p-1 bg-black/40 overflow-hidden">
+    <HudPanel title="NETWORK STATUS Interface: en0" className="h-32">
+      <div className="text-[8px] font-black uppercase text-slate-500 space-y-1 tracking-tighter">
+        <div className="flex justify-between border-b border-white/5 pb-1"><span>STATE</span><span className="text-ctf-accent">IPv4</span><span className="text-slate-700">PING</span></div>
+        <div className="flex justify-between border-b border-white/5 pb-1"><span>ONLINE</span><span className="text-ctf-accent">217.30.173.201</span><span className="text-ctf-accent">05ms</span></div>
+      </div>
+    </HudPanel>
+
+    <HudPanel title="WORLD VIEW GLOBAL NETWORK MAP" className="h-56 flex flex-col items-center justify-center p-2 overflow-hidden">
+      <div className="w-full aspect-square border border-ctf-accent/20 rounded-full flex items-center justify-center relative overflow-hidden bg-ctf-accent/5 shadow-[inset_0_0_20px_rgba(0,242,255,0.1)]">
+        <Globe size={80} className="text-ctf-accent/30" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_30%,rgba(0,0,0,0.8)_100%)]" />
+        {/* Static dashed ring - no rotation */}
+        <div className="absolute inset-0 border border-dashed border-ctf-accent/10 rounded-full" />
+      </div>
+      <div className="mt-3 text-[8px] text-slate-600 font-bold uppercase tracking-[0.3em] text-center">ENDPOINT LAT/LON - 41.2815, 69.2177</div>
+    </HudPanel>
+
+    <HudPanel title="NETWORK TRAFFIC 0.02 DOWN 0.01" className="flex-1">
+      <div className="flex flex-col h-full">
+        <div className="flex-1 flex flex-col gap-4 py-2">
+          <WaveChart color="#00a2ff" height={60} />
+        </div>
+        <div className="text-[8px] text-slate-500 font-black flex flex-col gap-1 uppercase border-t border-white/5 pt-2 tracking-tighter">
+          <div className="flex justify-between"><span>TOTAL</span><span>8.62 GB OUT, 6.8 GB IN</span></div>
+        </div>
+      </div>
+    </HudPanel>
+  </motion.aside>
 );
+
+
+const FilesystemBrowser = () => {
+  const items = [
+    { n: 'Disks', i: <DbIcon size={18} /> },
+    { n: 'Up', i: <ChevronUp size={18} /> },
+    { n: 'blob_storage', i: <Folder size={18} /> },
+    { n: 'Cache', i: <Folder size={18} /> },
+    { n: 'Dictionaries', i: <FileText size={18} /> },
+    { n: 'fonts', i: <Folder size={18} /> },
+    { n: 'GPUMem', i: <Monitor size={18} /> },
+    { n: 'Backup', i: <Archive size={18} /> },
+    { n: 'config.json', i: <File size={18} /> },
+    { n: 'assets', i: <ImageIcon size={18} /> },
+    { n: 'logs.txt', i: <FileText size={18} /> },
+    { n: 'bin', i: <Folder size={18} /> }
+  ];
+
+  return (
+    <HudPanel title="FILESYSTEM /var/lib/docker/overlay2" className="flex-1 h-full" noPadding>
+      <div className="p-2 grid grid-cols-6 gap-x-2 gap-y-4 overflow-y-auto h-full content-start">
+        {items.map((item, i) => (
+          <div key={i} className="flex flex-col items-center gap-[2px] group cursor-pointer">
+            <div className="w-10 h-10 bg-ctf-accent/5 border border-ctf-border/30 flex items-center justify-center group-hover:bg-ctf-accent/20 group-hover:border-ctf-accent/50 transition-all text-ctf-accent">
+              {item.i}
+            </div>
+            <span className="text-[7px] text-white/70 font-black uppercase tracking-tighter truncate w-full text-center group-hover:text-white">{item.n}</span>
+          </div>
+        ))}
+      </div>
+    </HudPanel>
+  );
+};
+
+const VirtualKeyboard = () => {
+  const rows = [
+    ["ESC", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "DELETE"],
+    ["TAB", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\"],
+    ["CAPS", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "ENTER"],
+    ["SHIFT", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "SHIFT"],
+    ["CTRL", "FN", "COMMAND", "SPACE", "ALT", "FN", "CTRL"]
+  ];
+
+  return (
+    <HudPanel title="KEYBOARD / QWERTY / US-ASCII" className="w-[600px] h-full" noPadding>
+      <div className="p-2 flex flex-col gap-1 h-full select-none">
+        {rows.map((row, i) => (
+          <div key={i} className="flex gap-[2px] h-full">
+            {row.map((key, j) => (
+              <div
+                key={j}
+                className={`key-cap border border-ctf-border/30 bg-transparent flex items-center justify-center text-[7px] font-black uppercase text-slate-500 cursor-pointer hover:bg-ctf-accent/5 hover:text-white hover:border-ctf-accent/50 ${key === 'SPACE' ? 'flex-[6]' : key === 'ENTER' || key === 'SHIFT' || key === 'DELETE' || key === 'TAB' || key === 'CAPS' || key === 'COMMAND' ? 'flex-[2]' : 'flex-1'}`}
+              >
+                {key}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </HudPanel>
+  );
+};
 
 const TerminalPanel = ({ levelIdx }) => {
   const terminalRef = useRef(null);
@@ -257,13 +599,13 @@ const TerminalPanel = ({ levelIdx }) => {
 
   useEffect(() => {
     shellRef.current.updateLevel(levelIdx);
-    bufferRef.current = ""; 
+    bufferRef.current = "";
     if (xtermRef.current) {
-        const term = xtermRef.current;
-        term.reset(); // Aggressive reset
-        term.clear(); // Clear all lines
-        term.write("\x1b[33m[SYSTEM] Sector synchronized. New mission parameters loaded.\x1b[0m\r\n");
-        term.write(shellRef.current.getPrompt());
+      const term = xtermRef.current;
+      term.reset(); // Aggressive reset
+      term.clear(); // Clear all lines
+      term.write("\x1b[33m[SYSTEM] Sector synchronized. New mission parameters loaded.\x1b[0m\r\n");
+      term.write(shellRef.current.getPrompt());
     }
   }, [levelIdx]);
 
@@ -282,7 +624,8 @@ const TerminalPanel = ({ levelIdx }) => {
     fitAddon.fit();
     xtermRef.current = term;
 
-    term.writeln('\x1b[36m[AUTHENTICATED] Welcome to eDEX-Shell v3.0 (LOCAL_MODE)\x1b[0m\r\n');
+    term.writeln('\x1b[1;37mWelcome to eDEX-UI v2.2.8 - Electron v12.2.2\x1b[0m');
+    setTimeout(() => term.focus(), 100);
     term.write(shellRef.current.getPrompt());
 
     term.onData((data) => {
@@ -297,6 +640,22 @@ const TerminalPanel = ({ levelIdx }) => {
         term.write(output);
         term.write(shellRef.current.getPrompt());
         bufferRef.current = "";
+      } else if (data === "\x03") { // Ctrl+C — copy selected text
+        const sel = term.getSelection();
+        if (sel) {
+          navigator.clipboard.writeText(sel).then(() => {
+            term.write("\r\n\x1b[32m[COPIED]\x1b[0m\r\n");
+            term.write(shellRef.current.getPrompt() + bufferRef.current);
+          });
+        }
+        // If nothing is selected, do nothing (don't clear buffer)
+      } else if (data === "\x16") { // Ctrl+V — paste from clipboard
+        navigator.clipboard.readText().then(text => {
+          if (!text) return;
+          const clean = text.replace(/\r?\n/g, " ").trim();
+          bufferRef.current += clean;
+          term.write(clean);
+        });
       } else if (data === "\x1b[A") { // Up Arrow
         if (historyRef.current.length > 0 && hIdxRef.current < historyRef.current.length - 1) {
           hIdxRef.current++;
@@ -318,7 +677,7 @@ const TerminalPanel = ({ levelIdx }) => {
           term.write("\b \b".repeat(bufferRef.current.length));
           bufferRef.current = "";
         }
-      } else if (data === "\x7f") { // Backspace
+      } else if (data === "\x7f" || data === "\b") { // Backspace
         if (bufferRef.current.length > 0) {
           bufferRef.current = bufferRef.current.slice(0, -1);
           term.write("\b \b");
@@ -347,8 +706,12 @@ const TerminalPanel = ({ levelIdx }) => {
   }, []);
 
   return (
-    <HudPanel title="System Core Terminal" noPadding className="flex-1 border-ctf-accent/30">
-      <div ref={terminalRef} className="h-full w-full" />
+    <HudPanel title="Center Console (Terminal)" noPadding className="flex-1 border-ctf-border/50">
+      <div
+        ref={terminalRef}
+        className="h-full w-full bg-black/5 cursor-text"
+        onClick={() => xtermRef.current?.focus()}
+      />
     </HudPanel>
   );
 };
@@ -401,176 +764,96 @@ const App = () => {
   };
 
   return (
-    <div className="min-h-screen lg:h-screen bg-[#05080a] p-4 lg:p-6 flex flex-col gap-4 lg:gap-6 relative overflow-hidden">
-      {/* Background Decor */}
-      <div className="fixed inset-0 grid-motif pointer-events-none" />
-      
-      {/* Top Header Section */}
-      <header className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 lg:gap-6 z-20">
-        <div className="hud-panel flex flex-col md:flex-row items-center px-4 lg:px-6 py-3 lg:py-4 gap-4 lg:gap-6 bg-ctf-accent/5 flex-1 relative overflow-hidden">
-          <div className="flex items-center gap-4 lg:gap-6 border-b md:border-b-0 md:border-r border-white/10 pb-4 md:pb-0 pr-0 md:pr-6 w-full md:w-auto justify-center md:justify-start">
-            <div className="p-2 lg:p-3 bg-ctf-accent/10 border border-ctf-accent/30 rounded-lg shadow-glow-accent">
-               <Trophy size={24} className="text-ctf-accent" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl lg:text-2xl font-black neon-text text-white tracking-widest uppercase">DEVOPS CTF</span>
-              <span className="text-[9px] lg:text-[10px] font-bold text-ctf-accent tracking-[0.4em] uppercase opacity-70">Operation: Sector Zero</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 border-r border-white/10 pr-6 hidden md:flex">
-            <Clock className="text-ctf-accent" size={20} />
-            <span className="text-xl lg:text-2xl font-black neon-text text-white tracking-widest uppercase">{time}</span>
-          </div>
-          <div className="flex items-center gap-4 lg:gap-8 pl-0 md:pl-6 border-l-0 md:border-l border-white/10">
-            <div className="flex flex-col gap-1 items-center md:items-start">
-              <span className="text-[9px] lg:text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">Validated</span>
-              <span className="text-xl lg:text-2xl font-black text-white neon-text leading-none">{correctCount}</span>
-            </div>
-            <div className="flex flex-col gap-1 items-center md:items-start">
-              <span className="text-[9px] lg:text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">Errors</span>
-              <span className="text-xl lg:text-2xl font-black text-[#ff4b4b] neon-text leading-none">{wrongCount}</span>
-            </div>
-          </div>
+    <div className="h-screen flex flex-col bg-black text-white relative overflow-hidden">
+      {/* CRT Effects */}
+      <div className="crt-overlay" />
+      <div className="crt-flicker" />
 
-          <div className="flex items-center gap-6 overflow-hidden ml-auto hidden xl:flex">
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">System Load</span>
-              <LineChart />
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-black text-slate-500 tracking-[0.2em] uppercase">Net Traffic</span>
-              <LineChart color="#00a2ff" />
-            </div>
-          </div>
-        </div>
+      <div className="fixed inset-0 grid-motif pointer-events-none z-0" />
 
-        <div className="hud-panel px-6 lg:px-10 py-3 lg:py-4 flex items-center justify-center lg:justify-start gap-6 lg:gap-8 bg-ctf-accent/5 border-ctf-accent/40">
-           <div className="flex flex-col items-center">
-             <span className="text-[11px] lg:text-[12px] font-black text-slate-500 tracking-widest uppercase mb-1">Scenario</span>
-             <span className="text-xs lg:text-sm font-black text-white uppercase tracking-widest">GIT_SERVERLESS</span>
-           </div>
-           <div className="flex gap-2 lg:gap-3">
-              {QUIZ_QUESTIONS.map((q, idx) => (
-                <div key={q.id} className={`w-2 h-2 lg:w-3 lg:h-3 border ${idx === currentIdx ? 'bg-ctf-accent border-ctf-accent shadow-glow-accent' : idx < currentIdx ? 'bg-white/40 border-white/20' : 'border-white/10'}`} />
-              ))}
-           </div>
-        </div>
-      </header>
+      <TopBar time={time} />
 
-      {/* Main Layout Area */}
-      <div className="flex-1 flex flex-col lg:flex-row gap-4 lg:gap-6 min-h-0 relative z-10 w-full overflow-hidden">
-        
-        {/* Left Side: MISSION CONTROL */}
-        <aside className="w-full lg:w-[400px] xl:w-[450px] flex flex-col gap-4 lg:gap-6 shrink-0 overflow-y-auto pr-0 lg:pr-2">
-          <HudPanel title="Mission Control (Qidiruv)">
-             <div className="flex flex-col gap-6">
-                <div className="flex items-center justify-between border-b border-white/5 pb-4">
-                   <h2 className="text-xl font-black text-white tracking-widest neon-text">LEVEL 0{currentIdx + 1}</h2>
-                   <div className="text-[11px] font-bold text-ctf-accent tracking-[0.3em] uppercase opacity-70">Sector: 0{currentIdx + 1}X</div>
-                </div>
+      <div className="flex-1 flex overflow-hidden min-h-0 z-10">
+        <SideBarLeft />
 
-                <div className="py-4 flex flex-col gap-4">
-                  <p className="text-[22px] font-bold leading-relaxed text-white font-outfit">
+        <motion.main initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.6, delay: 0.2 }} className="flex-1 flex flex-col p-1 gap-1 overflow-hidden min-w-0">
+          <div className="flex-1 flex gap-1 min-h-0">
+            <TerminalPanel levelIdx={currentIdx} />
+
+            <div className="w-80 flex flex-col gap-1 shrink-0">
+              <HudPanel title={`MISSION CONTROL [LVL 0${currentIdx + 1}]`} className="flex-1">
+                <div className="flex flex-col gap-4 h-full p-2">
+                  <p className="text-[14px] font-black text-white leading-tight uppercase tracking-tight neon-text">
                     {currentQ.question}
                   </p>
-                  <p className="text-lg font-medium leading-relaxed text-slate-400 font-outfit border-l-2 border-ctf-accent/30 pl-4 italic">
+                  <p className="text-[10px] text-slate-500 italic uppercase font-bold">
                     {currentQ.question_ru}
                   </p>
-                </div>
 
-                <div className="flex flex-col gap-6 mt-2">
-                   {!solved ? (
+                  <div className="mt-auto flex flex-col gap-2 pt-4 border-t border-ctf-border/20">
+                    {!solved ? (
                       <>
-                        <div className="flex flex-col gap-2">
-                          <label className="text-[12px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
-                             <Database size={12} /> Data Extraction
-                          </label>
-                          <input 
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[8px] font-black text-slate-600 uppercase">Input Buffer</span>
+                          <input
                             type="text" value={flag} onChange={(e) => setFlag(e.target.value)}
-                            placeholder="Insert Flag..." 
-                            className="w-full bg-white/[0.04] border border-white/10 p-5 text-base font-mono text-ctf-accent focus:outline-none focus:border-ctf-accent/40 placeholder:text-slate-800"
+                            onKeyDown={(e) => e.key === 'Enter' && handleSubmitFlag()}
+                            placeholder="FLAG_SEQ_"
+                            className="w-full bg-ctf-accent/5 border border-ctf-border p-3 text-[12px] font-mono text-ctf-accent focus:outline-none focus:border-ctf-accent focus:bg-ctf-accent/10 placeholder:opacity-20 uppercase"
                           />
                         </div>
-                        <button 
+                        <button
                           onClick={handleSubmitFlag}
-                          className="w-full py-6 bg-ctf-accent/10 border border-ctf-accent/30 text-ctf-accent font-black uppercase tracking-[0.4em] text-sm hover:bg-ctf-accent/20 transition-all active:scale-[0.98] hud-panel::after"
+                          className="w-full py-3 bg-ctf-accent/10 border border-ctf-accent/40 text-ctf-accent font-black uppercase tracking-[0.4em] text-[10px] hover:bg-ctf-accent/30 transition-all active:scale-[0.98]"
                         >
-                          Establish Access
+                          EXEC_ESTABLISH
                         </button>
                       </>
-                   ) : (
-                      <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                         <div className="p-6 bg-ctf-accent/10 border border-ctf-accent/40 rounded flex flex-col items-center gap-3">
-                            <Zap className="text-ctf-accent animate-pulse" size={40} />
-                            <span className="text-xs font-black text-ctf-accent tracking-[0.4em] uppercase">Access Granted</span>
-                         </div>
-                         <button 
-                          onClick={handleNext}
-                          className="w-full py-8 bg-ctf-accent text-black font-black uppercase tracking-[0.5em] text-md hover:brightness-110 shadow-[0_0_30px_rgba(0,242,255,0.4)]"
-                        >
-                          Next Sector
-                        </button>
-                      </div>
-                   )}
+                    ) : (
+                      <motion.button
+                        initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+                        onClick={handleNext}
+                        className="w-full py-4 bg-ctf-accent text-black font-black uppercase tracking-[0.5em] text-[11px] hover:brightness-110 shadow-glow-accent"
+                      >
+                        SECTOR_NEXT &gt;&gt;
+                      </motion.button>
+                    )}
+                  </div>
                 </div>
-             </div>
-          </HudPanel>
-        </aside>
+              </HudPanel>
 
-        {/* Center Panel: TERMINAL */}
-        <div className="flex-1 flex flex-col min-w-0">
-           <TerminalPanel levelIdx={currentIdx} />
-        </div>
+              <HudPanel title="Quick Cmds" className="h-40 overflow-y-auto">
+                <div className="text-[8px] uppercase font-black space-y-[6px]">
+                  {["ls -la", "cat <file>", "decode <b64>", "strings <file>", "file <name>", "whoami", "id"].map((c, i) => (
+                    <div key={i} className="flex justify-between border-b border-white/5 pb-1 opacity-60">
+                      <span className="text-ctf-accent">{c}</span>
+                    </div>
+                  ))}
+                </div>
+              </HudPanel>
+            </div>
+          </div>
 
-        {/* Right Side: COMMANDS */}
-        <aside className="w-full lg:w-[400px] xl:w-[450px] flex flex-col gap-4 lg:gap-6 shrink-0 overflow-y-auto">
-          <HudPanel title="Available Commands (Yordam)">
-              <div className="flex flex-col gap-4">
-                 {[
-                   { cmd: "ls", desc: "Fayllarni ko'rish" },
-                   { cmd: "cd [path]", desc: "Papkani o'zgartirish" },
-                   { cmd: "cat [file]", desc: "Fayl ichini o'qish" },
-                   { cmd: "git init", desc: "Yangi repo yaratish" },
-                   { cmd: "git status", desc: "Git holatni ko'rish" },
-                   { cmd: "git add .", desc: "O'zgarishlarni qo'shish" },
-                   { cmd: "git commit", desc: "Versiyani saqlash" },
-                   { cmd: "git branch", desc: "Shoxlarni ko'rish" },
-                   { cmd: "git checkout", desc: "Shoxni almashtirish" },
-                   { cmd: "git merge", desc: "Shoxni birlashtirish" },
-                   { cmd: "git pull", desc: "Yangilanishlarni olish" },
-                   { cmd: "git push", desc: "O'zgarishlarni yuborish" },
-                   { cmd: "git remote -v", desc: "Masofaviy repolar" },
-                   { cmd: "git stash", desc: "Vaqtincha saqlash" }
-                 ].map((item, idx) => (
-                   <div key={idx} className="flex justify-between items-center border-b border-white/5 pb-2">
-                     <span className="text-ctf-accent font-mono text-[16px] font-bold uppercase tracking-wider">{item.cmd}</span>
-                     <span className="text-[13px] text-slate-400 uppercase font-bold tracking-widest">{item.desc}</span>
-                   </div>
-                 ))}
-                 <div className="mt-2 p-3 bg-ctf-accent/5 border border-ctf-accent/20 text-[11px] text-slate-400 uppercase tracking-widest leading-relaxed">
-                    Maslahat: Har bir darajaga o'tganingizda terminaldagi fayllar yangilanadi. `ls` qilib tekshirib turing!
-                 </div>
-              </div>
-          </HudPanel>
-        </aside>
+          <div className="h-48 flex gap-1 shrink-0">
+            <FilesystemBrowser />
+            <VirtualKeyboard />
+          </div>
+        </motion.main>
 
+        <SideBarRight />
       </div>
 
       <AnimatePresence>
         {quizFinished && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-3xl">
-            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} className="hud-panel p-20 flex flex-col items-center gap-10 border-ctf-accent/40 shadow-glow-accent max-w-xl text-center">
-              <Trophy size={100} className="text-ctf-accent animate-bounce" />
-              <div className="flex flex-col gap-4">
-                <h2 className="text-5xl font-black uppercase tracking-[0.3em] neon-text">COMPLETED</h2>
-                <p className="text-slate-400 text-sm font-medium tracking-[0.1em] leading-relaxed uppercase">Operation DevOps_Quiz: Success</p>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md">
+            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} className="hud-panel p-12 flex flex-col items-center gap-6 border-ctf-accent/40 shadow-glow-accent text-center max-w-md">
+              <Trophy size={60} className="text-ctf-accent" />
+              <h2 className="text-3xl font-black uppercase tracking-[0.3em] neon-text">OPERATION COMPLETE</h2>
+              <div className="flex gap-8 text-[11px] font-black uppercase tracking-widest text-slate-400">
+                <div>Score: <span className="text-white text-lg">{totalScore}</span></div>
+                <div>Grade: <span className="text-ctf-accent text-lg">{getGrade()}</span></div>
               </div>
-              <div className="flex gap-10">
-                 <div className="flex flex-col"><span className="text-[12px] text-slate-500 uppercase font-black">Score</span><span className="text-3xl font-black text-white">{totalScore}</span></div>
-                 <div className="flex flex-col"><span className="text-[12px] text-slate-500 uppercase font-black">Grade</span><span className="text-3xl font-black text-ctf-accent">{getGrade()}</span></div>
-                 <div className="flex flex-col"><span className="text-[12px] text-slate-500 uppercase font-black">Errors</span><span className="text-3xl font-black text-red-400">{wrongCount}</span></div>
-              </div>
-              <button onClick={() => window.location.reload()} className="w-full py-5 bg-ctf-accent text-black font-black rounded uppercase tracking-[0.4em] hover:brightness-110 transition-all">Re-initialize</button>
+              <button onClick={() => window.location.reload()} className="px-10 py-3 bg-ctf-accent text-black font-black uppercase tracking-[0.2em] text-xs hover:brightness-110 transition-all">SYSTEM_REBOOT</button>
             </motion.div>
           </motion.div>
         )}

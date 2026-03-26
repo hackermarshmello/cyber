@@ -1,21 +1,21 @@
-# DEVOPS CTF - FOYDALANUVCHI UCHUN QO'LLANMA (QANDAY ISHLAYDI?)
+# KIBERXAVFSIZLIK CTF - FOYDALANUVCHI UCHUN QO'LLANMA (QANDAY ISHLAYDI?)
 
-Ushbu platforma DevOps va Git buyruqlarini o'yin tarzida o'rganish uchun yaratilgan. Loyihaning ishlash bosqichlari quyidagicha:
+Ushbu platforma Kiberxavfsizlik, tizim administratsiyasi va xakerlikning asosiy qirralarini o'yin tarzida o'rganish uchun yaratilgan. Loyihaning ishlash bosqichlari quyidagicha:
 
 ## 1-Bosqich: Topshiriqni olish (Mission Control)
 Ekranning chap qismida sizga "Level" (Bosqich) va topshiriq ko'rsatiladi. Masalan: 
-"Papkalar ichida .txt fayl bor, uning ichida git buyrug'i yashiringan. Uni toping va keyingi topshiriqqa o'ting."
+"Tizimga kirish uchun SSH kalitni toping. /home/user/.ssh papkasini qidiring va id_rsa.pub ni o'qing."
 
 ## 2-Bosqich: Terminalda qidiruv
-O'rtadagi terminalda siz Linux va Git buyruqlari yordamida harakat qilsiz:
+O'rtadagi terminalda siz Linux buyruqlari yordamida harakat qilasiz:
 - `ls` - Papka ichidagi fayllarni ko'rish.
-- `cd [papka_nomi]` - Papka ichiga kirish.
-- `cat [fayl_nomi]` - Fayl ichidagi matnni (flagni) o'qish.
+- `cd [papka_nomi]` - Papka yoki direktoriyaga kirish (masalan `cd /var/log`).
+- `cat [fayl_nomi]` - Fayl ichidagi yashirin ma'lumotni (bayroqni) o'qish.
 
-Sizning maqsadingiz - topshiriqda aytilgan faylni topib, uning ichidagi "bayroqni" (flag) nusxalash.
+Sizning maqsadingiz - topshiriqda aytilgan manzilni izlab topish va terminal fayllari orasidagi "bayroqni" (flag) nusxalash.
 
 ## 3-Bosqich: Bayroqni topshirish (Submit Flag)
-Topgan bayrog'ingizni  chapdagi "Insert Flag..." joyiga yozasiz va "Establish Access" tugmasini bosasiz.
+Topgan bayrog'ingizni chapdagi "Insert Flag..." joyiga yozasiz va "Establish Access" tugmasini bosasiz.
 
 ## 4-Bosqich: Keyingi bosqichga o'tish
 Agar flag to'g'ri bo'lsa, "Access Granted" xabari chiqadi va siz "Next Sector" tugmasi orqali keyingi, murakkabroq bosqichga o'tasiz.
@@ -24,4 +24,4 @@ Agar flag to'g'ri bo'lsa, "Access Granted" xabari chiqadi va siz "Next Sector" t
 Barcha bosqichlarni (Sectors) muvaffaqiyatli yakunlaganingizdan so'ng, tizim sizga umumiy ball va bahoni (Grade) ko'rsatadi.
 
 ---
-Xulosa: Bu o'yin mantiqiy qidiruv va terminal buyruqlari bilan ishlashni o'rgatadi. Har bir bosqichda terminaldagi fayllar tizimi (Filesystem) o'zgaradi, shuning uchun har doim `ls` buyrug'idan foydalanib tekshirib turing!
+Xulosa: Bu o'yin fayllar tizimi va qidiruv bilan ishlash orqali haqiqiy hacking simulyatsiyasini o'rgatadi. Har doim `ls` va `cd` yordamida harakatlaning!
