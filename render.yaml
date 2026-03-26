@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: cyber-baddy-backend
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt && python backend/manage.py migrate
+    startCommand: cd backend && daphne -b 0.0.0.0 -p $PORT devops_backend.asgi:application
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.0
